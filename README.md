@@ -34,7 +34,7 @@ Choose 1 of these options:
 #### Option A: Via `/connect` (recommended)
 
 1. Run `/connect` and select **Bonzai** (or run `opencode auth login bonzai` in your terminal).
-2. Leave **Project directories (optional)** blank.
+2. Leave **Project paths (optional)** blank.
 3. Paste your Bonzai API key.
 
 #### OR Option B: Via `opencode.jsonc`
@@ -68,24 +68,24 @@ Used as a fallback when no global key is configured.
 
 ### Per-project keys
 
-Every key has the same shape: an **API key** plus optional **project directories**. A key with no project directories is a [global key](#global-key); a key with project directories only applies inside matching directories (including subdirectories and git worktrees). When multiple keys match, the most specific path wins.
+Every key has the same shape: an **API key** plus optional **project paths**. A key with no paths is a [global key](#global-key); a key with paths only applies inside matching directories (including subdirectories and git worktrees). When multiple keys match, the most specific path wins.
 
 Choose 1 of these options (or combine them):
 
 #### Option A: Via `/connect` (recommended)
 
 1. Run `/connect` and select **Bonzai** (or run `opencode auth login bonzai` in your terminal).
-2. In **Project directories (optional)**, enter 1 or more comma-separated paths:
+2. In **Project paths (optional)**, enter 1 or more comma-separated paths:
    - Blank: adds a [global key](#global-key)
    - Single path: `~/projects/acme` (matches `~/projects/acme`, subdirectories, and git worktrees)
    - Multiple paths: `~/projects/acme, ~/projects/acme-infra`
    - Glob syntax (`*` and `**`) is also supported (for example `~/projects/acme-*`).
 3. Paste that project's Bonzai API key.
-4. **Tip:** Open `/connect` → **Bonzai** and rename the account to match the project (for example `Bonzai - Acme`). OpenCode does not show saved directory paths in the account picker, so a clear name makes accounts easy to recognize later.
+4. **Tip:** Open `/connect` → **Bonzai** and rename the account to match the project (for example `Bonzai - Acme`). OpenCode does not show saved paths in the account picker, so a clear name makes accounts easy to recognize later.
 
 Notes:
 - If you save multiple global keys, switch between them anytime with `/connect` → **Bonzai** or `opencode auth switch bonzai <name>`.
-- To change a key's directories later, remove it in `/connect` → **Bonzai** (or `opencode auth logout bonzai`) and add it again.
+- To change a key's paths later, remove it in `/connect` → **Bonzai** (or `opencode auth logout bonzai`) and add it again.
 
 #### OR Option B: Via `opencode.jsonc`
 
@@ -101,15 +101,15 @@ Add entries to `options.keys` in `~/.config/opencode/opencode.jsonc` (supports [
       "options": {
         "keys": [
           {
-            "apiKey": "{file:~/.secrets/bonzai-global}", // no "projects" -> global key
+            "apiKey": "{file:~/.secrets/bonzai-global}", // no "paths" -> global key
           },
           {
             "apiKey": "{file:~/.secrets/bonzai-acme}",
-            "projects": "~/projects/acme",
+            "paths": "~/projects/acme",
           },
           {
             "apiKey": "{env:BONZAI_GLOBEX_KEY}",
-            "projects": ["~/projects/globex-*"],
+            "paths": ["~/projects/globex-*"],
           },
         ],
       },

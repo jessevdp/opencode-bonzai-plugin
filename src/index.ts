@@ -19,7 +19,7 @@ const LOG_FILE = join(tmpdir(), "opencode-bonzai.log")
 
 interface KeyConfig {
   apiKey: string
-  projects?: string | string[]
+  paths?: string | string[]
 }
 
 interface BonzaiOptions {
@@ -31,7 +31,7 @@ interface BonzaiOptions {
 interface KeyEntry {
   key: string
   label: string
-  projects: string[]
+  paths: string[]
   priority: number
 }
 
@@ -103,9 +103,9 @@ function extractKey(value: unknown): string | undefined {
   return undefined
 }
 
-function parseProjects(raw: unknown): string[] {
+function parsePaths(raw: unknown): string[] {
   if (Array.isArray(raw)) {
-    return raw.flatMap((item) => (typeof item === "string" ? parseProjects(item) : []))
+    return raw.flatMap((item) => (typeof item === "string" ? parsePaths(item) : []))
   }
   if (typeof raw !== "string") return []
   return raw
@@ -120,7 +120,7 @@ async function collectEntries(ctx: any, options: BonzaiOptions): Promise<KeyEntr
   for (const [index, item] of (options.keys ?? []).entries()) {
     const key = item?.apiKey?.trim()
     if (!key) continue
-    entries.push({ key, label: `options.keys[${index}]`, projects: parseProjects(item.projects), priority: 3 })
+    entries.push({ key, label: `options.keys[${index}]`, paths: parsePaths(item.paths), priority: 3 })
   }
 
   const response = await ctx.integration.get({ integrationID: INTEGRATION_ID })
@@ -133,7 +133,7 @@ async function collectEntries(ctx: any, options: BonzaiOptions): Promise<KeyEntr
     if (!key) continue
 
     if (conn.type === "env") {
-      entries.push({ key, label: conn.name || "BONZAI_API_KEY", projects: [], priority: 0 })
+      entries.push({ key, label: conn.name || "BONZAI_API_KEY", paths: [], priority: 0 })
       continue
     }
 
@@ -141,7 +141,7 @@ async function collectEntries(ctx: any, options: BonzaiOptions): Promise<KeyEntr
     entries.push({
       key,
       label: conn.label || conn.id || "Bonzai",
-      projects: parseProjects(resolved?.metadata?.projects),
+      paths: parsePaths(resolved?.metadata?.paths ?? resolved?.metadata?.projects),
       priority: isActive ? 2 : 1,
     })
   }
@@ -162,14 +162,14 @@ async function resolveApiKey(ctx: any, options: BonzaiOptions): Promise<Resolved
   let bestGlobal: { key: string; label: string; priority: number } | undefined
 
   for (const entry of entries) {
-    if (entry.projects.length === 0) {
+    if (entry.paths.length === 0) {
       if (!bestGlobal || entry.priority > bestGlobal.priority) {
         bestGlobal = { key: entry.key, label: entry.label, priority: entry.priority }
       }
       continue
     }
 
-    for (const pattern of entry.projects) {
+    for (const pattern of entry.paths) {
       for (const loc of locations) {
         const score = matchesPattern(loc, pattern)
         if (score < 0) continue
@@ -213,9 +213,9 @@ export default {
           label: "Bonzai API key",
           form: [
             {
-              key: "projects",
+              key: "paths",
               type: "string",
-              title: "Project directories (optional)",
+              title: "Project paths (optional)",
               description: [
                 "Leave blank for a global key (used everywhere unless a project path matches).",
                 "- Single path: ~/projects/acme (matches subdirectories and git worktrees)",
