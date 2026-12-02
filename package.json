@@ -1,0 +1,12 @@
+{
+  "name": "opencode-bonzai-plugin",
+  "version": "1.0.0",
+  "description": "OpenCode plugin for iO Bonzai model discovery and routing",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ]
+}
